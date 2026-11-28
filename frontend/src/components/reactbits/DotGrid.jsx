@@ -140,6 +140,7 @@ const DotGrid = ({
   intro = true,
   mouseInteraction = true,
   clickShock = true,
+  autoShock = 0,
   paused = false,
   dpr,
   className = '',
@@ -168,6 +169,7 @@ const DotGrid = ({
     intro,
     mouseInteraction,
     clickShock,
+    autoShock,
     paused,
     dpr
   };
@@ -566,6 +568,18 @@ const DotGrid = ({
       wake();
     };
 
+    // MarketCouncil addition: autoShock (seconds) sends a ripple from a random point, skipped when hidden or reduced motion.
+    let lastAuto = performance.now();
+    const autoTimer = setInterval(() => {
+      const s = settingsRef.current;
+      const now = performance.now();
+      if (!s.autoShock || reduced || s.paused || !visible || document.hidden || now - lastAuto < s.autoShock * 1000) return;
+      lastAuto = now;
+      shocks.push({ x: Math.random() * view.width, y: Math.random() * view.height, start: now });
+      if (shocks.length > 6) shocks.shift();
+      wake();
+    }, 250);
+
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointerout', onOut);
@@ -610,6 +624,7 @@ const DotGrid = ({
 
     return () => {
       cancelAnimationFrame(raf);
+      clearInterval(autoTimer);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       window.removeEventListener('pointermove', onMove);
