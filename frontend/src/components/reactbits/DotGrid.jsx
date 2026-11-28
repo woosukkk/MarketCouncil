@@ -303,7 +303,7 @@ const DotGrid = ({
       const travel = 650;
       const active = shocks.map(shock => {
         const front = ((now - shock.start) / 1000) * travel;
-        const power = smootherstep(1 - front / Math.max(1, s.shockRadius));
+        const power = smootherstep(1 - front / Math.max(1, shock.radius || s.shockRadius));
         return { ...shock, front, amplitude: power * s.shockStrength * grid.cell * 0.24 * motion };
       });
       const coupling = (Math.max(0, s.tension) * 900) ** 2 / (grid.cell * grid.cell);
@@ -420,7 +420,7 @@ const DotGrid = ({
         );
       }
       for (let i = shocks.length - 1; i >= 0; i--) {
-        if (active[i].front > s.shockRadius + width * 3) shocks.splice(i, 1);
+        if (active[i].front > (active[i].radius || s.shockRadius) + width * 3) shocks.splice(i, 1);
       }
       const decay = 1 - Math.exp(-dt / 0.08);
       pointer.vx -= pointer.vx * decay;
@@ -575,7 +575,11 @@ const DotGrid = ({
       const now = performance.now();
       if (!s.autoShock || reduced || s.paused || !visible || document.hidden || now - lastAuto < s.autoShock * 1000) return;
       lastAuto = now;
-      shocks.push({ x: Math.random() * view.width, y: Math.random() * view.height, start: now });
+      const x = Math.random() * view.width;
+      const y = Math.random() * view.height;
+      // Fade radius is twice the farthest corner, so about half the strength is left at the screen edge.
+      const radius = Math.hypot(Math.max(x, view.width - x), Math.max(y, view.height - y)) * 2;
+      shocks.push({ x, y, radius, start: now });
       if (shocks.length > 6) shocks.shift();
       wake();
     }, 250);
