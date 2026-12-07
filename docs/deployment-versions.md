@@ -128,3 +128,13 @@ SEC 실패 시 발행사 원문으로 수집을 이어가고 웹에 출처 기�
 | web-v0.16.0 | 209a726c86b2c67f682ae934c953fe8c746a1924 | https://frontend-i8kbrddun-woosukk.vercel.app |
 
 랜딩 첫 화면 뒤에 React Bits의 Dot Grid 배경을 넣었다. 점 격자가 첫 화면 전체 폭에 깔리고 5초마다 임의의 위치에서 물결이 화면 끝까지 퍼진다. 배경은 첫 화면 뒤에 따로 불러오며, 숨겨진 탭·화면 밖·움직임 줄이기 설정에서는 물결을 내지 않는다. `debate_focus`의 #35 다운로드 0.9.0 변경은 `desktop-v0.9.0` 릴리스가 아직 없어 제외했다. 그래서 `web-v0.15.2`(`465ee2e`) 위에 점 배경 커밋 4개만 얹은 배포용 커밋 `209a726`의 `git archive` 스냅샷에서 빌드했고, 이 커밋은 `debate_focus` 위에 있지 않다. 스냅샷에서 웹 테스트 78개와 빌드를 통과했다. Vercel 배포 `dpl_EbTR5Fqy79Ex5rSoBFdnMz67PJU7`(CLI)를 운영 주소에 연결했다. 운영 `/`, `/app`, `/download`가 200을 반환하고, 번들에 DotGrid 파일이 있으며 다운로드 링크는 0.8.1을 유지함을 확인했다. 실제 휴대폰 성능과 움직임 줄이기 설정의 실제 동작은 확인하지 않았다. 배포 기록은 #40을 참고한다.
+
+
+## 2026-12-07 Windows 0.9.0과 다운로드 안내
+
+| 버전 | 실제 빌드 커밋 | 배포 주소 |
+| --- | --- | --- |
+| desktop-v0.9.0 | 4ce60f6abd98f989995e9304e9606a89dfdedfc6 | https://github.com/woosukkk/MarketCouncil/releases/tag/desktop-v0.9.0 |
+| web-v0.17.0 | 4ce60f6abd98f989995e9304e9606a89dfdedfc6 | https://frontend-b0uaddzbb-woosukk.vercel.app |
+
+로그인 후 실행 확인·날짜별 실행 이력(#34), 관심도 기반 공식 기업 선정(#38), 토론 프롬프트 캐시 공유와 수집 병렬화(#39), 토론 반박 규칙(#41)을 Windows 0.9.0에 담았다. 웹은 다운로드 안내를 0.9.0으로 바꾸고 사이드바 메뉴·12px 하한·Bull/Bear 구분 디자인을 함께 반영했다. 같은 커밋의 `git archive` 스냅샷에서 Windows 패키지와 웹을 빌드했다. ZIP은 382,846,483바이트, SHA-256 `852573d31a6754abd065920401f185681e76ac3b8b8757a1268726f81f04fb3f`이며 CRC·EXE·빌드 메타데이터(`source_commit` 일치)를 확인했고 `.env`·결과·문서·벡터 DB 경로가 없음을 확인했다. 별도 임시 프로필에서 EXE `--self-check`가 종료 코드 0으로 통과했다. 스냅샷에서 웹 테스트 78개와 빌드를 통과했고, Python 테스트 466개(건너뜀 12)는 같은 Python 코드에서 #41 때 통과했다. Vercel 배포 `dpl_6hcEvJqyRvJCgVkYJVqLDevGG54A`(CLI)를 운영 주소에 연결했고, 운영 `/`, `/app`, `/download`가 200이며 번들 다운로드 링크가 `desktop-v0.9.0`이고 릴리스 ZIP·SHA256.txt 주소가 200임을 확인했다. 실제 유료 분석, 다른 PC에서의 설치·실행, 줄인 패키지로 실제 웹 수집은 확인하지 않았다. 배포 기록은 #35를 참고한다.
