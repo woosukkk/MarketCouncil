@@ -40,3 +40,26 @@ html[lang=en] .landing-hero>p{line-height:1.8}
 .company-reset{background:transparent;border:0;color:#62718d;cursor:pointer;font:inherit;font-size:12px;padding:8px}.company-reset[aria-pressed=true]{color:#354f86;font-weight:600}
 .company-research-note{display:flex;justify-content:space-between;gap:20px;align-items:center}.company-research-note p{margin:0}.company-research-note a,.empty a{font-size:12px;color:#405b96;white-space:nowrap}
 @media(min-width:1600px){.company-directory{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:640px){.company-directory{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.company-choice{padding:16px}.company-choice strong{font-size:14px}.company-research-note{align-items:flex-start;flex-direction:column;gap:10px}}
+
+/* Service menu lives in the sidebar; the topbar keeps only sign-in and language. */
+.side-nav{display:flex;flex-direction:column;gap:4px}
+.shell .side-link{width:100%;background:transparent;padding:10px 12px;font-size:13px;font-weight:500;color:#404040;text-decoration:none}
+.shell .side-link:hover{background:#ededed}
+.shell .side-link.active{background:var(--accent-soft);color:var(--accent)}
+.shell .side-admin{margin-top:16px}
+.shell .side-download-tab{display:none}
+.shell .sidebar-bottom{padding:24px 0 0}
+.side-download{display:block;padding:16px;border:1px solid #e5e5e5;border-radius:8px;background:#fff;color:#171717;text-decoration:none}
+.side-download:hover{border-color:var(--accent)}
+.side-download strong{display:block;font-size:13px;font-weight:600}
+.side-download span{display:block;margin-top:4px;font-size:12px;color:#737373;line-height:1.5}
+@media(max-width:760px){
+.shell .sidebar{height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px 20px}
+.shell .brand{justify-self:start}
+.shell .home-link{position:static;margin-left:auto;font-size:12px}
+.shell .side-nav{grid-column:1/-1;flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none}
+.shell .side-link{display:flex;width:auto;flex:none;white-space:nowrap;padding:8px 12px}
+.shell .side-download-tab{display:flex}
+.shell .side-admin{margin-top:0}
+}
+.shell .brand small{letter-spacing:.2px}
