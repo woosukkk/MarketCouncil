@@ -63,3 +63,10 @@ html[lang=en] .landing-hero>p{line-height:1.8}
 .shell .side-admin{margin-top:0}
 }
 .shell .brand small{letter-spacing:.2px}
+/* Bull and Bear read apart at a glance: blue for the upside case, amber for the downside case. */
+:root{--bear:#b45309}
+.shell article.argument.bull{border-top:3px solid var(--accent)}
+.shell article.argument.bear{border-top:3px solid var(--bear);background:#fbf7f2}
+.shell .bear .argument-label{color:var(--bear)}
+.preview-arguments .bear-text{color:var(--bear)}
+.shell .bear .evidence-id{color:var(--bear)}
