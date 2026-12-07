@@ -3,6 +3,8 @@ import hashlib
 import json
 from typing import Any
 
+from agents.debate_stage_prompt import ROLE_REMINDERS
+
 DYNAMIC_SECTION = "\n[현재 토론 상태 JSON]\n"
 ROLE_SECTION = "\n\n[이번 호출의 역할]\n"
 
@@ -12,6 +14,8 @@ def with_role(input_text: str, role: str) -> str:
 
     The role goes before the debate-state JSON when there is one, so the JSON stays last.
     """
+    if reminder := ROLE_REMINDERS.get(role):
+        role = f"{role}\n{reminder}"
     head, separator, state = input_text.rpartition(DYNAMIC_SECTION)
     if not separator:
         return input_text + ROLE_SECTION + role

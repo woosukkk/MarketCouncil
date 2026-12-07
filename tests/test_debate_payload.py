@@ -9,7 +9,7 @@ os.environ.setdefault("OPENAI_API_KEY", "offline-test-key")
 
 from agents.analysis_debate_agent import AnalysisDebateAgent, PARTICIPANT_SCHEMA
 from agents.moderator_agent import ModeratorAgent, REVIEW_SCHEMA
-from agents.debate_stage_prompt import DEBATE_STAGE_PROMPT, ROLE_PROMPTS
+from agents.debate_stage_prompt import DEBATE_STAGE_PROMPT, ROLE_PROMPTS, ROLE_REMINDERS
 from tools.debate_payload import DYNAMIC_SECTION, ROLE_SECTION, debate_cache_key, debate_payload, with_role
 
 
@@ -62,7 +62,7 @@ class DebatePayloadTests(unittest.TestCase):
         with patch("agents.analysis_debate_agent.structured_response", return_value={}) as call:
             agent._participant_response("bear", state)
         encoded = call.call_args.args[2]
-        self.assertTrue(encoded.startswith(self.common + ROLE_SECTION + "bear_debate_turn" + DYNAMIC_SECTION))
+        self.assertTrue(encoded.startswith(self.common + ROLE_SECTION + "bear_debate_turn\n" + ROLE_REMINDERS["bear_debate_turn"] + DYNAMIC_SECTION))
         self.assertIs(call.call_args.args[1], DEBATE_STAGE_PROMPT)
         self.assertEqual(call.call_args.kwargs["prompt_cache_key"], debate_cache_key(self.common))
         self.assertNotIn("original_evidence_and_analysis", self.decode(encoded))
