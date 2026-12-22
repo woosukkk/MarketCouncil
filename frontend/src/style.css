@@ -62,11 +62,19 @@ html[lang=en] .landing-hero>p{line-height:1.8}
 .shell .side-download-tab{display:flex}
 .shell .side-admin{margin-top:0}
 }
-.shell .brand small{letter-spacing:.2px}
+/* Download page: install steps first, background notes folded, readable width. */
+.download-page.account-page{max-width:720px}
+.download-page h2{font-size:20px;margin:40px 0 12px}
+.download-page ol{padding-left:20px;line-height:1.8;word-break:keep-all}
+.download-page details{border-top:1px solid #e5e5e5;padding:12px 0}
+.download-page details:last-child{border-bottom:1px solid #e5e5e5}
+.download-page summary{cursor:pointer;font-size:14px;font-weight:600}
 /* Bull and Bear read apart at a glance: blue for the upside case, amber for the downside case. */
 :root{--bear:#b45309}
 .shell article.argument.bull{border-top:3px solid var(--accent)}
 .shell article.argument.bear{border-top:3px solid var(--bear);background:#fbf7f2}
 .shell .bear .argument-label{color:var(--bear)}
 .preview-arguments .bear-text{color:var(--bear)}
+.shell .brand small{letter-spacing:.2px}
 .shell .bear .evidence-id{color:var(--bear)}
+@media(min-width:900px){.download-page.account-page .diagram-figure{margin:28px -84px}}

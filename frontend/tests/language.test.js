@@ -90,6 +90,7 @@ test('actual public, account and admin components render English through shared 
   assert.match(landing,/Better decisions/);assert.match(landing,/different perspective/);assert.match(landing,/href="\/app\?lang=en"/);
   assert.match(landing,/aria-label="Interface language"/);assert.match(landing,/lang="en" aria-pressed="true"/);
   assert.match(render(Landing,{navigate:()=>{}},'ko'),/좋은 판단은/);
+  assert.match(landing,/Citation check/);assert.doesNotMatch(landing,/인용 검증/);assert.match(render(Landing,{navigate:()=>{}},'ko'),/인용 검증/);
   assert.match(render(LanguageSwitch),/EN/);
   for(const [Component,props,expected] of [[GettingStarted,{},'Start your own research'],[Login,{},'Continue with email'],[MyPage,{},'My research'],[Discussions,{},'Shared discussions'],[Admin,{allowed:false,checking:false},'official editor'],[Admin,{allowed:true,checking:false},'Service performance and evidence quality']]){
    const html=render(Component,props);assert.ok(html.includes(expected),expected);assert.equal(/[가-힣]/.test(html),false,expected);

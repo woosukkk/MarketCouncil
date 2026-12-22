@@ -1,0 +1,88 @@
+<svg viewBox="0 0 960 608" width="960" height="608" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hiw-en-title hiw-en-desc">
+  <title id="hiw-en-title">How MarketCouncil works</title>
+  <desc id="hiw-en-desc">On your PC, a readiness check, a shared evidence catalog, a Bull, Bear and Moderator debate, a citation check and local storage run in order; only results you choose go to the web.</desc>
+  <defs>
+    <marker id="hiw-en-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#737373"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect x="24" y="48" width="912" height="328" rx="8" fill="rgba(23,23,23,0.02)" stroke="rgba(23,23,23,0.10)" stroke-width="0.8"/>
+  <rect x="36" y="52" width="60" height="12" rx="2" fill="#ffffff"/>
+  <text x="40" y="61" fill="#737373" font-size="8" font-weight="500" letter-spacing="0.14em">YOUR PC</text>
+  <rect x="24" y="412" width="912" height="128" rx="8" fill="rgba(23,23,23,0.02)" stroke="rgba(23,23,23,0.10)" stroke-width="0.8"/>
+  <rect x="36" y="416" width="156" height="12" rx="2" fill="#ffffff"/>
+  <text x="40" y="425" fill="#737373" font-size="8" font-weight="500" letter-spacing="0.14em">CLOUD · SELECTED RESULTS</text>
+  <g fill="none" stroke="#737373">
+    <line x1="176" y1="176" x2="216" y2="176" stroke-width="1.2" marker-end="url(#hiw-en-arrow)"/>
+    <path d="M 388,164 H 400 Q 408,164 408,156 V 116 Q 408,108 416,108 H 428" stroke-width="1.2" marker-end="url(#hiw-en-arrow)"/>
+    <path d="M 388,188 H 400 Q 408,188 408,196 V 236 Q 408,244 416,244 H 428" stroke-width="1.2" marker-end="url(#hiw-en-arrow)"/>
+    <path d="M 540,96 H 656 Q 664,96 664,104 V 144" stroke-width="1.2" marker-end="url(#hiw-en-arrow)"/>
+    <path d="M 540,256 H 656 Q 664,256 664,248 V 208" stroke-width="1.2" marker-end="url(#hiw-en-arrow)"/>
+    <path d="M 620,144 V 132 Q 620,124 612,124 H 540" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#hiw-en-arrow)"/>
+    <path d="M 620,208 V 220 Q 620,228 612,228 H 540" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#hiw-en-arrow)"/>
+    <line x1="704" y1="176" x2="744" y2="176" stroke-width="1.2" marker-end="url(#hiw-en-arrow)"/>
+    <line x1="832" y1="208" x2="832" y2="280" stroke-width="1.2" marker-end="url(#hiw-en-arrow)"/>
+    <line x1="832" y1="344" x2="832" y2="444" stroke-width="1.2" marker-end="url(#hiw-en-arrow)"/>
+  </g>
+  <rect x="180" y="152" width="32" height="16" rx="2" fill="#ffffff"/>
+  <text x="196" y="164" fill="#737373" font-size="12" font-weight="500" text-anchor="middle">Pass</text>
+  <rect x="842" y="386" width="76" height="16" rx="2" fill="#ffffff"/>
+  <text x="880" y="398" fill="#737373" font-size="12" font-weight="500" text-anchor="middle">Selected</text>
+  <rect x="40" y="144" width="136" height="64" rx="6" fill="#ffffff"/>
+  <rect x="40" y="144" width="136" height="64" rx="6" fill="rgba(36,85,230,0.08)" stroke="#2455e6" stroke-width="1"/>
+  <rect x="48" y="152" width="36" height="12" rx="2" fill="none" stroke="rgba(36,85,230,0.50)" stroke-width="0.8"/>
+  <text x="66" y="161" fill="#2455e6" font-size="7" font-weight="600" text-anchor="middle" letter-spacing="0.08em">GATE</text>
+  <text x="108" y="183" fill="#171717" font-size="13" font-weight="600" text-anchor="middle">Readiness check</text>
+  <text x="108" y="199" fill="#737373" font-size="10" text-anchor="middle">company · cutoff date</text>
+  <rect x="216" y="144" width="172" height="64" rx="6" fill="#ffffff"/>
+  <rect x="216" y="144" width="172" height="64" rx="6" fill="rgba(23,23,23,0.05)" stroke="#737373" stroke-width="1"/>
+  <rect x="224" y="152" width="28" height="12" rx="2" fill="none" stroke="rgba(115,115,115,0.50)" stroke-width="0.8"/>
+  <text x="238" y="161" fill="#737373" font-size="7" font-weight="600" text-anchor="middle" letter-spacing="0.08em">RAG</text>
+  <text x="302" y="183" fill="#171717" font-size="13" font-weight="600" text-anchor="middle">Evidence catalog</text>
+  <text x="302" y="199" fill="#737373" font-size="10" text-anchor="middle">DART/SEC · ChromaDB · web</text>
+  <rect x="428" y="80" width="112" height="56" rx="6" fill="#ffffff" stroke="#171717" stroke-width="1"/>
+  <rect x="436" y="88" width="36" height="12" rx="2" fill="none" stroke="rgba(23,23,23,0.40)" stroke-width="0.8"/>
+  <text x="454" y="97" fill="#171717" font-size="7" font-weight="600" text-anchor="middle" letter-spacing="0.08em">AGENT</text>
+  <text x="484" y="115" fill="#171717" font-size="13" font-weight="600" text-anchor="middle">Bull</text>
+  <text x="484" y="129" fill="#737373" font-size="10" text-anchor="middle">bullish case</text>
+  <rect x="428" y="216" width="112" height="56" rx="6" fill="#ffffff" stroke="#171717" stroke-width="1"/>
+  <rect x="436" y="224" width="36" height="12" rx="2" fill="none" stroke="rgba(23,23,23,0.40)" stroke-width="0.8"/>
+  <text x="454" y="233" fill="#171717" font-size="7" font-weight="600" text-anchor="middle" letter-spacing="0.08em">AGENT</text>
+  <text x="484" y="251" fill="#171717" font-size="13" font-weight="600" text-anchor="middle">Bear</text>
+  <text x="484" y="265" fill="#737373" font-size="10" text-anchor="middle">bearish case</text>
+  <rect x="580" y="144" width="124" height="64" rx="6" fill="#ffffff" stroke="#171717" stroke-width="1"/>
+  <rect x="588" y="152" width="36" height="12" rx="2" fill="none" stroke="rgba(23,23,23,0.40)" stroke-width="0.8"/>
+  <text x="606" y="161" fill="#171717" font-size="7" font-weight="600" text-anchor="middle" letter-spacing="0.08em">AGENT</text>
+  <text x="642" y="183" fill="#171717" font-size="13" font-weight="600" text-anchor="middle">Moderator</text>
+  <text x="642" y="199" fill="#737373" font-size="10" text-anchor="middle">up to 3 issues</text>
+  <rect x="744" y="144" width="176" height="64" rx="6" fill="#ffffff"/>
+  <rect x="744" y="144" width="176" height="64" rx="6" fill="rgba(36,85,230,0.08)" stroke="#2455e6" stroke-width="1"/>
+  <rect x="752" y="152" width="36" height="12" rx="2" fill="none" stroke="rgba(36,85,230,0.50)" stroke-width="0.8"/>
+  <text x="770" y="161" fill="#2455e6" font-size="7" font-weight="600" text-anchor="middle" letter-spacing="0.08em">GATE</text>
+  <text x="832" y="183" fill="#171717" font-size="13" font-weight="600" text-anchor="middle">Citation check</text>
+  <text x="832" y="199" fill="#737373" font-size="10" text-anchor="middle">claim · source quote</text>
+  <rect x="744" y="280" width="176" height="64" rx="6" fill="#ffffff"/>
+  <rect x="744" y="280" width="176" height="64" rx="6" fill="rgba(23,23,23,0.05)" stroke="#737373" stroke-width="1"/>
+  <rect x="752" y="288" width="36" height="12" rx="2" fill="none" stroke="rgba(115,115,115,0.50)" stroke-width="0.8"/>
+  <text x="770" y="297" fill="#737373" font-size="7" font-weight="600" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+  <text x="832" y="319" fill="#171717" font-size="13" font-weight="600" text-anchor="middle">Saved on your PC</text>
+  <text x="832" y="335" fill="#737373" font-size="10" text-anchor="middle">results · PDFs · embeddings</text>
+  <rect x="744" y="444" width="176" height="64" rx="6" fill="#ffffff"/>
+  <rect x="744" y="444" width="176" height="64" rx="6" fill="rgba(23,23,23,0.03)" stroke="rgba(23,23,23,0.30)" stroke-width="1"/>
+  <rect x="752" y="452" width="28" height="12" rx="2" fill="none" stroke="rgba(23,23,23,0.22)" stroke-width="0.8"/>
+  <text x="766" y="461" fill="#737373" font-size="7" font-weight="600" text-anchor="middle" letter-spacing="0.08em">WEB</text>
+  <text x="832" y="483" fill="#171717" font-size="13" font-weight="600" text-anchor="middle">Web library</text>
+  <text x="832" y="499" fill="#737373" font-size="10" text-anchor="middle">Supabase · Vercel</text>
+  <text fill="#737373" font-size="13">
+    <tspan x="40" y="240">Missing source filings</tspan>
+    <tspan x="40" y="258">stop the analysis here.</tspan>
+  </text>
+  <text fill="#737373" font-size="13">
+    <tspan x="40" y="470">Only results and quoted excerpts go to the cloud.</tspan>
+    <tspan x="40" y="490">PDFs, article text and embeddings stay on your PC.</tspan>
+  </text>
+  <line x1="40" y1="564" x2="920" y2="564" stroke="rgba(23,23,23,0.10)" stroke-width="0.8"/>
+  <rect x="40" y="580" width="14" height="10" rx="2" fill="rgba(36,85,230,0.08)" stroke="#2455e6" stroke-width="1"/>
+  <text x="62" y="589" fill="#737373" font-size="12">Verification step</text>
+  <line x1="200" y1="585" x2="228" y2="585" stroke="#737373" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#hiw-en-arrow)"/>
+  <text x="236" y="589" fill="#737373" font-size="12">Next round when new evidence appears</text>
+</svg>
