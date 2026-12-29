@@ -29,4 +29,18 @@ class GrowthTests(unittest.TestCase):
         self.assertNotIn("-200%",result["operating_income_growth"])
         self.assertEqual(result["operating_income_change"]["absolute_change"],200)
 
+    def test_operating_revenue_is_used_when_total_revenue_row_is_missing(self) -> None:
+        def fetch(rows: dict) -> dict:
+            company=Mock()
+            company.financials=pd.DataFrame(rows,index=["2026","2025"]).T
+            company.cashflow=company.balance_sheet=pd.DataFrame()
+            with patch("tools.financial_data.yf.Ticker",return_value=company),patch("tools.financial_data.get_latest_price",return_value=(10,"2026-10-15")),patch("tools.financial_data._get_market_cap",return_value=1000):
+                return get_financial_data("삼성전자")
+        result=fetch({"Operating Revenue":[120,100],"Operating Income":[30,20]})
+        self.assertEqual((result["current_revenue"],result["previous_revenue"]),("120","100"))
+        self.assertEqual((result["revenue_growth"],result["current_operating_margin"]),("20.0%","25.0%"))
+        self.assertEqual([row["revenue"] for row in result["financial_facts"]["annual_history"]],[120,100])
+        both=fetch({"Operating Revenue":[1,1],"Total Revenue":[120,100],"Operating Income":[30,20]})
+        self.assertEqual(both["current_revenue"],"120")
+
 if __name__=="__main__":unittest.main()

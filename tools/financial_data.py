@@ -10,6 +10,10 @@ import pandas as pd
 from tools.company_lookup import TICKER_MAP, normalize_name, preset_ticker, resolve_ticker
 
 
+# Yahoo dropped "Total Revenue" from annual statements in December 2026.
+REVENUE_ROWS = ("Total Revenue", "Operating Revenue")
+
+
 def format_number(value) -> str:
     if value is None:
         return "데이터 없음"
@@ -123,7 +127,7 @@ def _build_annual_history(
     for column in financials.columns[:5]:
         revenue = _statement_value(
             financials,
-            ("Total Revenue",),
+            REVENUE_ROWS,
             column,
         )
         operating_income = _statement_value(
@@ -271,13 +275,8 @@ def get_financial_data(company_name: str) -> dict:
         current_column = financials.columns[0]
         previous_column = financials.columns[1]
 
-        if "Total Revenue" in financials.index:
-            current_revenue = financials.loc[
-                "Total Revenue", current_column
-            ]
-            previous_revenue = financials.loc[
-                "Total Revenue", previous_column
-            ]
+        current_revenue = _statement_value(financials, REVENUE_ROWS, current_column)
+        previous_revenue = _statement_value(financials, REVENUE_ROWS, previous_column)
 
         if "Operating Income" in financials.index:
             current_operating_income = financials.loc[
