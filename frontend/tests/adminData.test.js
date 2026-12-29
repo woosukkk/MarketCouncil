@@ -188,6 +188,26 @@ test('unobserved calls cannot fabricate a priced partial cost',()=>{
  assert.equal(costText(clean.llm),'미측정');
  assert.equal(measurementReport({...base,llm:usage()}).llm.cost_status,'partial');
 });
+test('cache writes are priced at their own rate and older records without them stay valid',()=>{
+ const complete={...usage(),request_count:1,error_count:0,usage_known_calls:1,usage_missing_calls:0,cached_input_tokens:40,reasoning_tokens:5,cost_status:'estimated'};
+ assert.equal(measurementReport({...base,llm:complete}).llm.cache_write_input_tokens,null);
+ const written={...complete,cache_write_input_tokens:50,estimated_cost_usd:(10*.25+50*.3125+40*.025+20*2)/1e6,pricing:{...complete.pricing,cache_write_per_million:.3125}};
+ const phase={...written,phase:'bull_initial',duration_ms:1};delete phase.pricing;
+ const clean=measurementReport({...base,llm:{...written,by_phase:[phase]}}).llm;
+ assert.equal(clean.cache_write_input_tokens,50);
+ assert.equal(clean.pricing.cache_write_per_million,.3125);
+ for(const mutate of [
+  raw=>{raw.estimated_cost_usd=.000056},
+  raw=>{raw.cache_write_input_tokens=61},
+  raw=>{raw.cache_write_input_tokens=-1},
+  raw=>{delete raw.pricing.cache_write_per_million},
+  raw=>{raw.pricing.cache_write_per_million=-1},
+  raw=>{raw.by_phase=[{...phase,cache_write_input_tokens:49}]}
+ ]){
+  const altered=clone(written);mutate(altered);
+  assert.throws(()=>measurementReport({...base,llm:altered}));
+ }
+});
 test('priced observations require matching declared rates and coherent complete estimates',()=>{
  const complete={...usage(),request_count:1,error_count:0,usage_known_calls:1,usage_missing_calls:0,cached_input_tokens:40,reasoning_tokens:5,cost_status:'estimated'};
  assert.equal(measurementReport({...base,llm:complete}).llm.estimated_cost_usd,.000056);

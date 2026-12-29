@@ -141,6 +141,30 @@ class RunObservabilityTests(unittest.TestCase):
         _, report = self.report(lambda: invoke(client(original)))
         self.assertIsNone(report["llm"]["estimated_cost_usd"])
 
+    def test_cache_writes_use_their_own_rate_instead_of_the_input_rate(self) -> None:
+        def run(writes: object, pricing: dict) -> dict:
+            original = response()
+            original.usage.input_tokens_details.cache_write_tokens = writes
+            return self.report(lambda: invoke(client(original)), pricing=pricing)[1]["llm"]
+        priced = {**PRICING, "cache_write_per_million": 1.25}
+        llm = run(60, priced)
+        self.assertAlmostEqual(llm["estimated_cost_usd"], (15 + 60 * 1.25 + 25 * .1 + 10 * 2) / 10**6)
+        self.assertEqual((llm["cost_status"], llm["cache_write_input_tokens"], llm["pricing"]), ("estimated", 60, priced))
+        self.assertEqual(run(0, PRICING)["cost_status"], "estimated")
+        # Without a declared rate, or when writes and reads exceed the input, the cost stays unknown.
+        self.assertIsNone(run(60, PRICING)["estimated_cost_usd"])
+        for invalid in (76, -1, True, "60"):
+            self.assertIsNone(run(invalid, priced)["estimated_cost_usd"])
+        self.assertIsNone(run(60, {**PRICING, "cache_write_per_million": -1})["pricing"])
+
+    def test_default_price_snapshot_covers_cache_writes(self) -> None:
+        from config import MODEL_NAME
+        from tools.run_metrics import _load_pricing
+        with patch.dict(os.environ):
+            os.environ.pop("RESULTS_PRICING_FILE", None)
+            rates = _load_pricing(None)
+        self.assertEqual((rates["model"], rates["cache_write_per_million"]), (MODEL_NAME, .125))
+
     def test_mixed_models_keep_known_part_and_do_not_claim_single_model(self) -> None:
         fake = client(response(), response())
         def run():

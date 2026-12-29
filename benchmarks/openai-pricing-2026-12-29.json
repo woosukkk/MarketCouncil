@@ -6,5 +6,6 @@
   "currency": "USD",
   "input_per_million": 0.1,
   "cached_input_per_million": 0.01,
+  "cache_write_per_million": 0.125,
   "output_per_million": 0.5
 }

@@ -349,6 +349,7 @@ export const english=Object.freeze({
   "단가 기준": "Pricing as of",
   "직접 입력한 가격": "Manually supplied prices",
   "OpenAI API 가격 스냅샷": "OpenAI API pricing snapshot",
+  "캐시 쓰기": "Cache write",
   ". 입력 / 캐시 입력 / 출력 백만 토큰당 USD": ". USD per million input / cached input / output tokens:",
   "API 단계": "API phase",
   "요청 / 오류": "Requests / errors",

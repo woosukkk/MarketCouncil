@@ -57,7 +57,9 @@ def _pricing(value: Any) -> dict[str, Any] | None:
     except ValueError:
         return None
     rates = {}
-    for key in ("input_per_million", "cached_input_per_million", "output_per_million"):
+    # Models before GPT-5.6 have no separate cache-write rate.
+    optional = ("cache_write_per_million",) if "cache_write_per_million" in value else ()
+    for key in ("input_per_million", "cached_input_per_million", "output_per_million", *optional):
         number = value.get(key)
         if type(number) not in (int, float) or not 0 <= number <= 10**6 or not math.isfinite(number):
             return None
@@ -116,15 +118,19 @@ class _Measurements:
         model = requested_model if isinstance(requested_model, str) and _MODEL.fullmatch(requested_model) else None
         response_tier = _field(response, "service_tier")
         tier = response_tier if response_tier is not None else kwargs.get("service_tier")
-        cache_write = _field(input_details, "cache_write_tokens")
+        raw_write = _field(input_details, "cache_write_tokens")
+        cache_write = _integer(raw_write)
+        if cache_write is not None and (input_tokens is None or cache_write + (cached or 0) > input_tokens):
+            cache_write = None
+        writes = 0 if raw_write is None else cache_write
         known = input_tokens is not None and output_tokens is not None
         cost = None
         rates = self.pricing
-        if known and cached is not None and rates and model == rates["model"] and tier in (None, "default", "standard", "auto") and not cache_write and not invalid_reasoning:
-            # Reasoning is part of output_tokens, not a second charge.
-            cost = ((input_tokens - cached) * rates["input_per_million"] + cached * rates["cached_input_per_million"] + output_tokens * rates["output_per_million"]) / 10**6
+        if known and cached is not None and writes is not None and rates and (not writes or "cache_write_per_million" in rates) and model == rates["model"] and tier in (None, "default", "standard", "auto") and not invalid_reasoning:
+            # Reasoning is part of output_tokens, and cache writes are part of input_tokens; neither is a second charge.
+            cost = ((input_tokens - cached - writes) * rates["input_per_million"] + writes * rates.get("cache_write_per_million", 0) + cached * rates["cached_input_per_million"] + output_tokens * rates["output_per_million"]) / 10**6
         row = {"id": uuid.uuid4().hex, "phase": phase if phase in API_PHASES else "unclassified", "model": model,
-               "input": input_tokens, "output": output_tokens, "cached": cached, "reasoning": reasoning,
+               "input": input_tokens, "output": output_tokens, "cached": cached, "cache_write": cache_write, "reasoning": reasoning,
                "known": known, "failed": failed, "cost": cost, "tools": bool(kwargs.get("tools")), "duration_ms": max(0.0, duration_ms)}
         with self.lock:
             self.calls.append(row)
@@ -133,6 +139,7 @@ class _Measurements:
     def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         known = [row for row in rows if row["known"]]
         priced = [row for row in rows if row["cost"] is not None]
+        writes = [row["cache_write"] for row in known if row["cache_write"] is not None]
         models = {row["model"] for row in rows}
         complete_cost = bool(rows) and len(priced) == len(rows) and len(models) == 1 and None not in models and not any(row["tools"] for row in rows)
         return {
@@ -141,6 +148,7 @@ class _Measurements:
             "input_tokens": sum(row["input"] for row in known) if known else None,
             "output_tokens": sum(row["output"] for row in known) if known else None,
             "cached_input_tokens": sum(row["cached"] for row in rows) if rows and len(known) == len(rows) and all(row["cached"] is not None for row in rows) else None,
+            "cache_write_input_tokens": sum(writes) if writes else None,
             "reasoning_tokens": sum(row["reasoning"] for row in rows) if rows and len(known) == len(rows) and all(row["reasoning"] is not None for row in rows) else None,
             "estimated_cost_usd": sum(row["cost"] for row in priced) if priced else None,
             "cost_status": "estimated" if complete_cost else "partial" if priced else "unavailable",

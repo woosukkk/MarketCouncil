@@ -39,6 +39,9 @@ function usageValues(raw){
  if(clean.usage_known_calls>0&&(clean.input_tokens===null||clean.output_tokens===null))fail();
  if(clean.usage_missing_calls>0&&(clean.cached_input_tokens!==null||clean.reasoning_tokens!==null))fail();
  if(clean.cached_input_tokens!==null&&clean.input_tokens!==null&&clean.cached_input_tokens>clean.input_tokens)fail();
+ // Absent in records made before cache writes were measured.
+ clean.cache_write_input_tokens=raw.cache_write_input_tokens??null;
+ if(clean.cache_write_input_tokens!==null&&(!integer(clean.cache_write_input_tokens)||clean.usage_known_calls===0||clean.cache_write_input_tokens+(clean.cached_input_tokens??0)>clean.input_tokens))fail();
  if(clean.reasoning_tokens!==null&&clean.output_tokens!==null&&clean.reasoning_tokens>clean.output_tokens)fail();
  if(!['estimated','partial','unavailable'].includes(raw.cost_status)||raw.estimated_cost_usd!==null&&!number(raw.estimated_cost_usd))fail();
  if(raw.cost_status==='unavailable'&&raw.estimated_cost_usd!==null||raw.cost_status!=='unavailable'&&raw.estimated_cost_usd===null)fail();
@@ -52,7 +55,9 @@ function pricedUsage(row,pricing){
  if(!pricing||row.model!==null&&row.model!==pricing.model)fail();
  if(row.cost_status==='estimated'){
   if(row.model===null||row.cached_input_tokens===null)fail();
-  const expected=((row.input_tokens-row.cached_input_tokens)*pricing.input_per_million+row.cached_input_tokens*pricing.cached_input_per_million+row.output_tokens*pricing.output_per_million)/1e6;
+  const writes=row.cache_write_input_tokens??0;
+  if(writes&&pricing.cache_write_per_million===undefined)fail();
+  const expected=((row.input_tokens-row.cached_input_tokens-writes)*pricing.input_per_million+writes*(pricing.cache_write_per_million??0)+row.cached_input_tokens*pricing.cached_input_per_million+row.output_tokens*pricing.output_per_million)/1e6;
   if(!equal(row.estimated_cost_usd,expected))fail();
  }
 }
@@ -65,7 +70,7 @@ function llmUsage(raw){
   const pricing=raw.pricing;
   if(!object(pricing)||!model(pricing.model)||pricing.currency!=='USD'||!['openai_api_pricing','manual'].includes(pricing.source)||typeof pricing.as_of!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(pricing.as_of)||!Number.isFinite(Date.parse(pricing.as_of+'T00:00:00Z'))||new Date(pricing.as_of+'T00:00:00Z').toISOString().slice(0,10)!==pricing.as_of)fail();
   clean.pricing={model:pricing.model,currency:'USD',as_of:pricing.as_of,source:pricing.source};
-  for(const key of ['input_per_million','cached_input_per_million','output_per_million']){
+  for(const key of ['input_per_million','cached_input_per_million','output_per_million',...(pricing.cache_write_per_million===undefined?[]:['cache_write_per_million'])]){
    if(!number(pricing[key])||pricing[key]>1e6)fail();
    clean.pricing[key]=pricing[key];
   }
@@ -83,10 +88,10 @@ function llmUsage(raw){
    return phase;
   });
   for(const key of ['request_count','error_count','usage_known_calls','usage_missing_calls'])if(clean.by_phase.reduce((sum,row)=>sum+row[key],0)!==clean[key])fail();
-  for(const key of ['input_tokens','output_tokens','cached_input_tokens','reasoning_tokens']){
+  for(const key of ['input_tokens','output_tokens','cached_input_tokens','cache_write_input_tokens','reasoning_tokens']){
    const rows=clean.by_phase;
    const present=rows.filter(row=>row[key]!==null);
-   const sum=rows.length&&present.length&&(key==='input_tokens'||key==='output_tokens'||present.length===rows.length)?present.reduce((total,row)=>total+row[key],0):null;
+   const sum=rows.length&&present.length&&(['input_tokens','output_tokens','cache_write_input_tokens'].includes(key)||present.length===rows.length)?present.reduce((total,row)=>total+row[key],0):null;
    if(clean[key]!==sum)fail();
   }
   const priced=clean.by_phase.filter(row=>row.estimated_cost_usd!==null);
