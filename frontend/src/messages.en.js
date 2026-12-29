@@ -279,6 +279,7 @@ export const english=Object.freeze({
   "공개된": "public",
   "토론이 없습니다.": "discussions yet.",
   "조건에 맞는 토론이 없습니다.": "No discussions match these filters.",
+  "조건에 맞는 항목이 없습니다.": "No items match these filters.",
   "오늘의 공식 토론": "Today's official discussion",
   "핵심 쟁점 ·": "Key questions ·",
   "공식 토론 ·": "Official discussion ·",
