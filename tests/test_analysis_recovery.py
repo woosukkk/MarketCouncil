@@ -46,6 +46,33 @@ class RecoveryTests(unittest.TestCase):
         self.assertNotIn('private',json.dumps(records))
         self.assertNotIn('body',records[0])
 
+    def test_current_model_request_uses_supported_effort_and_records_retired_model(self) -> None:
+        from config import MODEL_NAME
+        from tools.run_metrics import _load_pricing
+        client=self.client([RemoteError(404,'model_not_found')])
+        with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'RESULTS_RESPONSE_METRICS_DIR':folder}):
+            with self.assertRaises(RemoteError):structured_response(client,'i','input','phase',SCHEMA)
+            record=json.loads(next(Path(folder).glob('*.json')).read_text(encoding='utf-8'))
+        self.assertEqual(record['api_code'],'model_not_found')
+        sent=client.responses.create.call_args.kwargs
+        self.assertEqual(sent['model'],'gpt-6-luna')
+        self.assertIn(sent['reasoning']['effort'],{'none','low','medium','high','xhigh','max'})
+        self.assertEqual(_load_pricing(None)['model'],MODEL_NAME)
+
+    def test_every_agent_sends_a_supported_reasoning_effort(self) -> None:
+        from agents.debate_navigator_agent import DebateNavigatorAgent
+        from agents.regime_reason_agent import RegimeReasonAgent
+        from agents.video_debate_agent import VideoDebateAgent
+        video=VideoDebateAgent.__new__(VideoDebateAgent)
+        calls={'navigator':lambda client:DebateNavigatorAgent(client).analyze({}),
+               'regime':lambda client:RegimeReasonAgent(client).analyze({}),
+               'shorts':lambda client:(setattr(video,'client',client),video._extract_topics('Example',[]))}
+        for name,call in calls.items():
+            client=self.client([response(text='{"topics":[]}')])
+            with self.subTest(agent=name):
+                call(client)
+                self.assertIn(client.responses.create.call_args.kwargs['reasoning']['effort'],{'none','low','medium','high','xhigh','max'})
+
     def test_rate_limit_exceeded_still_retries_then_succeeds(self) -> None:
         client=self.client([RemoteError(429,'rate_limit_exceeded'),response()])
         with patch('tools.structured_response.time.sleep') as sleep:

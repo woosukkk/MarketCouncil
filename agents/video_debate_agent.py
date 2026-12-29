@@ -113,7 +113,7 @@ class VideoDebateAgent:
                     }
                 },
                 input=json.dumps(payload, ensure_ascii=False, default=str),
-                reasoning={"effort": "minimal"},
+                reasoning={"effort": "none"},
                 max_output_tokens=1800,
             )
             result = json.loads(response.output_text)

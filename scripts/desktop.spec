@@ -14,7 +14,7 @@ datas = [
     (os.path.join(ROOT, 'infra', 'searxng'), 'infra/searxng'),
     (os.path.join(ROOT, 'tools', 'install_daily_official.ps1'), 'tools'),
     (os.path.join(ROOT, 'release-build.json'), '.'),
-    (os.path.join(ROOT, 'benchmarks', 'openai-pricing-2026-10-27.json'), 'benchmarks'),
+    (os.path.join(ROOT, 'benchmarks', 'openai-pricing-2026-12-29.json'), 'benchmarks'),
 ]
 for package in ('sentence_transformers', 'transformers', 'playwright', 'crawl4ai', 'litellm'):
     datas += collect_data_files(package)

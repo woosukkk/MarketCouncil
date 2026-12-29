@@ -70,7 +70,7 @@ class RegimeReasonAgent:
                     }
                 },
                 input=json.dumps(payload, ensure_ascii=False, default=str),
-                reasoning={"effort": "minimal"},
+                reasoning={"effort": "none"},
                 max_output_tokens=4000,
             )
             if getattr(response, "status", "completed") != "completed":

@@ -31,7 +31,7 @@ API_PHASES = frozenset({
 })
 _ACTIVE: ContextVar[Any] = ContextVar("analysis_measurements", default=None)
 _MODEL = re.compile(r"(?:gpt-|chatgpt-|o[1-9])[a-z0-9][a-z0-9._-]{0,100}\Z")
-_DEFAULT_PRICING = Path(__file__).resolve().parent.parent / "benchmarks" / "openai-pricing-2026-10-27.json"
+_DEFAULT_PRICING = Path(__file__).resolve().parent.parent / "benchmarks" / "openai-pricing-2026-12-29.json"
 
 
 def _integer(value: Any) -> int | None:

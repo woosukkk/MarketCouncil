@@ -96,7 +96,7 @@ class DebateNavigatorAgent:
                     }
                 },
                 input=json.dumps(payload, ensure_ascii=False, default=str),
-                reasoning={"effort": "minimal"},
+                reasoning={"effort": "none"},
                 max_output_tokens=5000,
             )
             self._ensure_complete(response)

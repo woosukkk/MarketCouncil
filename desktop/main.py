@@ -383,6 +383,7 @@ def main() -> None:
                 workflow.evidence_workflow.bull_tools.retriever.client._system.stop()
                 # Exercise bundled pricing and measurements without an SDK or paid call.
                 from types import SimpleNamespace as NS
+                from config import MODEL_NAME
                 from tools.run_metrics import create_response, measure_analysis, measure_stage
                 from desktop.preferences import VERSION
                 response=NS(status="completed",usage=NS(input_tokens=100,output_tokens=10,
@@ -390,12 +391,12 @@ def main() -> None:
                 client=NS(responses=NS(create=lambda **kwargs:response))
                 def synthetic_analysis() -> object:
                     with measure_stage("summarize"):
-                        return create_response(client,"debate_summary",model="gpt-5-mini",input="synthetic-self-check")
+                        return create_response(client,"debate_summary",model=MODEL_NAME,input="synthetic-self-check")
                 metrics=Path(temporary)/"metrics"
                 assert measure_analysis("synthetic-packaging-check",synthetic_analysis,metrics) is response
                 record=json.loads(next(metrics.glob("*.json")).read_text(encoding="utf-8"))
                 assert record["version"] == ("desktop-v"+VERSION if getattr(sys,"frozen",False) else "source")
-                assert record["llm"]["pricing"]["model"] == "gpt-5-mini"
+                assert record["llm"]["pricing"]["model"] == MODEL_NAME
                 assert record["llm"]["request_count"] == record["llm"]["usage_known_calls"] == 1
                 assert record["llm"]["input_tokens"] == 100 and record["llm"]["output_tokens"] == 10
                 assert record["llm"]["cached_input_tokens"] == 25 and record["llm"]["reasoning_tokens"] == 4

@@ -9,7 +9,7 @@ MarketCouncil 저장소에서 작업하는 Claude를 위한 안내서입니다. 
 ## 1. 프로젝트 요약
 
 - **무엇**: 같은 근거 카탈로그를 두고 Bull(상승)·Bear(하락) 에이전트가 토론하고 Moderator가 쟁점·합의점·추가 확인 데이터를 정리하는 근거 기반 투자 리서치 시스템.
-- **구성**: 분석 엔진은 사용자 Windows PC에서 실행(Python · LangGraph · OpenAI `gpt-5-mini` · BGE-M3 + ChromaDB · SearXNG(Docker)). 웹(React 19 + Vite, Vercel)은 저장된 결과의 열람·보관·공유만 담당. Supabase가 인증·저장·RLS를 담당.
+- **구성**: 분석 엔진은 사용자 Windows PC에서 실행(Python · LangGraph · OpenAI `gpt-6-luna` · BGE-M3 + ChromaDB · SearXNG(Docker)). 웹(React 19 + Vite, Vercel)은 저장된 결과의 열람·보관·공유만 담당. Supabase가 인증·저장·RLS를 담당.
 - **대상 기업(6)**: 삼성전자, SK하이닉스, 현대자동차, NAVER, Apple, Microsoft (`tools/company_profiles.py`).
 - **운영 주소**: https://frontend-six-pi-h5i7tztups.vercel.app (`/`, `/app`, `/app?view=my`, `/app?view=admin`, `/download`)
 - **GitHub**: https://github.com/woosukkk/MarketCouncil
