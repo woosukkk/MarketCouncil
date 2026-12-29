@@ -236,7 +236,7 @@ def failure_record(stage: str, error: Exception) -> dict:
         status=getattr(current,"status_code",None)
         if isinstance(status,int):entry["http_status"]=status
         code=getattr(current,"code",None)
-        if code in {"insufficient_quota","credit_balance_exhausted","rate_limit_exceeded","invalid_api_key","context_length_exceeded"}:entry["api_code"]=code
+        if code in {"insufficient_quota","credit_balance_exhausted","rate_limit_exceeded","invalid_api_key","context_length_exceeded","model_not_found"}:entry["api_code"]=code
         if isinstance(current, CloudNetworkError):
             if current.network_kind in {"dns", "timeout", "tls", "response_incomplete", "connection_refused", "connection_reset", "connection_aborted", "network"}:
                 entry["network_kind"] = current.network_kind
@@ -392,7 +392,8 @@ def run() -> int:
             if isinstance(error, OfficialSchemaRequired):
                 notify(str(error)+" "+note)
             else:
-                notify("자동 분석 또는 게시에 실패했습니다. 기존 결과는 유지됩니다. "+note)
+                from desktop.daily_history import failure_summary
+                notify("자동 분석 또는 게시에 실패했습니다. 이유: "+failure_summary(failure_record(stage,error))+". 기존 결과는 유지됩니다. "+note)
             return 1
         finally:
             try: close_services()

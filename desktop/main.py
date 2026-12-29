@@ -152,8 +152,11 @@ class Desktop:
             try: work()
             except Exception as error:
                 detail=str(error) if isinstance(error,(ValueError,RuntimeError)) else type(error).__name__
-                self.messages.put(("stage","실패 · 준비 상태 탭과 아래 기록을 확인하세요. 키·권한 문제는 계정 설정을, 검색 문제는 Docker와 인터넷 연결을 확인하세요."))
-                self.messages.put("실행 실패: "+detail+"\n")
+                from desktop.daily_history import failure_reasons
+                from desktop.daily_official import failure_record
+                reason=next(iter(failure_reasons(failure_record("",error))),"")
+                self.messages.put(("stage","실패 · "+(reason or "준비 상태 탭과 아래 기록을 확인하세요. 키·권한 문제는 계정 설정을, 검색 문제는 Docker와 인터넷 연결을 확인하세요.")))
+                self.messages.put("실행 실패: "+detail+(" · "+reason if reason else "")+"\n")
                 self.messages.put(("failed",None))
             finally:self.messages.put(("done",None))
         threading.Thread(target=wrapper,daemon=True).start()

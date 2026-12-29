@@ -17,6 +17,15 @@ STAGES = {
     "cleanup_docker": "Docker 종료",
 }
 
+MODEL_UNAVAILABLE = "AI 모델을 사용할 수 없음 (모델 종료 또는 접근 권한 없음)"
+# OpenAI SDK exception names, used when the provider sent no recorded api_code.
+PROVIDER_ERRORS = {
+    "NotFoundError": MODEL_UNAVAILABLE, "AuthenticationError": "API 키 인증 실패",
+    "PermissionDeniedError": "OpenAI 접근 권한 없음", "RateLimitError": "OpenAI 요청 한도 초과 또는 잔액 부족",
+    "BadRequestError": "OpenAI가 요청 형식을 거절함", "InternalServerError": "OpenAI 서버 오류",
+    "APITimeoutError": "AI 응답 시간 초과", "APIConnectionError": "OpenAI 서버에 연결할 수 없음",
+}
+
 
 def valid_day(value: object) -> bool:
     try:
@@ -127,28 +136,46 @@ def load_history(data: Path, day: str, running: bool) -> tuple[list[dict], list[
             label = "게시 실패 · 결과 보존됨"
         if running and row["day"] == active_day:
             label = "실행 중" if status != "completed" else "게시 완료 · 마무리 중"
+        elif status in {"failed", "analysis_failed"}:
+            failures = [error for error in row.get("errors", []) if not str(error.get("stage", "")).startswith("cleanup")]
+            if failures:
+                label += " · " + failure_summary(max(failures, key=lambda error: str(error.get("recorded_at", ""))))
         row["label"] = label
     return sorted(rows.values(), key=lambda row: row["day"], reverse=True), warnings
 
 
-def failure_text(error: dict) -> str:
-    stage_key = error.get("stage")
-    stage = STAGES.get(stage_key, "단계 미확인") if isinstance(stage_key, str) else "단계 미확인"
-    names: list[str] = []
-    reasons: list[str] = []
+def failure_stage(error: dict) -> str:
+    stage = error.get("stage")
+    return STAGES.get(stage, "단계 미확인") if isinstance(stage, str) else "단계 미확인"
+
+
+def failure_chain(error: dict) -> tuple[list[dict], list[str]]:
     causes = error.get("causes")
-    for cause in ([error] + causes if isinstance(causes, list) else [error]):
-        if not isinstance(cause, dict):
-            continue
-        name = cause.get("type", cause.get("error_type", ""))
-        if isinstance(name, str) and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,80}", name) and name not in names:
-            names.append(name)
+    chain = [cause for cause in ([error] + causes if isinstance(causes, list) else [error]) if isinstance(cause, dict)]
+    names = [cause.get("type", cause.get("error_type", "")) for cause in chain]
+    return chain, list(dict.fromkeys(name for name in names if isinstance(name, str) and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,80}", name)))
+
+
+def failure_summary(error: dict) -> str:
+    """One line for the run list and popup; falls back to the failed stage."""
+    return next(iter(failure_reasons(error)), failure_stage(error) + " 단계")
+
+
+def failure_reasons(error: dict) -> list[str]:
+    reasons: list[str] = []
+    chain, names = failure_chain(error)
+    for cause in chain:
         code = cause.get("api_code")
         reason = {
             "insufficient_quota": "OpenAI 사용 한도·잔액 부족", "credit_balance_exhausted": "OpenAI 잔액 소진",
             "rate_limit_exceeded": "API 요청 속도 한도 초과", "invalid_api_key": "API 키 인증 실패",
             "context_length_exceeded": "모델 입력 길이 한도 초과",
+            "model_not_found": MODEL_UNAVAILABLE,
         }.get(code) if isinstance(code, str) else None
+        kind = cause.get("type")
+        # Chroma also raises NotFoundError, but without an HTTP status.
+        if not reason and isinstance(kind, str) and (kind != "NotFoundError" or cause.get("http_status") == 404):
+            reason = PROVIDER_ERRORS.get(kind)
         if reason:
             reasons.append(reason)
         if cause.get("incomplete_reason") == "max_output_tokens":
@@ -167,7 +194,11 @@ def failure_text(error: dict) -> str:
         reasons.append("자동 게시 설정 파일 없음 · 운영자 설정을 저장하세요.")
     if "ModuleNotFoundError" in names:
         reasons.append("실행 환경에 필요한 모듈이 없습니다.")
-    return stage + "\n" + " → ".join(names) + "\n" + (" / ".join(dict.fromkeys(reasons)) or "저장된 원인 코드가 없어 정확한 원인은 확인할 수 없습니다.")
+    return list(dict.fromkeys(reasons))
+
+
+def failure_text(error: dict) -> str:
+    return failure_stage(error) + "\n" + " → ".join(failure_chain(error)[1]) + "\n" + (" / ".join(failure_reasons(error)) or "저장된 원인 코드가 없어 정확한 원인은 확인할 수 없습니다.")
 
 
 def run_action(row: dict, running: bool, configured: bool) -> tuple[str, bool]:

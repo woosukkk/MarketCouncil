@@ -78,6 +78,19 @@ class DailyTests(unittest.TestCase):
         self.assertNotIn('private',json.dumps(report))
         self.assertNotIn('body',report['causes'][1])
 
+    def test_retired_model_code_is_recorded_and_shown_in_the_popup(self) -> None:
+        import json,tempfile
+        from pathlib import Path
+        from desktop import daily_official as daily
+        error=type('NotFoundError',(Exception,),{})('private model message')
+        error.status_code=404;error.code='model_not_found'
+        with tempfile.TemporaryDirectory() as folder,patch.object(daily,'DATA',Path(folder)),patch.object(daily,'credentials',return_value={}),patch.object(daily,'source_version',return_value='test'),patch.object(daily,'run_once',side_effect=error),patch.object(daily,'notify') as notify:
+            self.assertEqual(daily.run(),1)
+            record=json.loads((Path(folder)/'last-error.json').read_text(encoding='utf-8'))
+        self.assertEqual(record['causes'][0]['api_code'],'model_not_found')
+        self.assertIn('AI 모델을 사용할 수 없음',notify.call_args.args[0])
+        self.assertNotIn('private',notify.call_args.args[0]+json.dumps(record))
+
     def test_failure_history_preserves_legacy_and_separates_runs(self):
         import json,tempfile
         from pathlib import Path

@@ -113,6 +113,30 @@ class HistoryTests(unittest.TestCase):
         self.assertNotIn("private", text)
         self.assertIn("정확한 원인은 확인할 수 없습니다", history.failure_text({"error_type": "RuntimeError"}))
 
+    def test_retired_model_reason_is_visible_in_the_list_for_existing_records(self) -> None:
+        old = {"day": self.day, "stage": "analysis", "error_type": "NotFoundError", "recorded_at": "2026-11-09T01:00:00+00:00",
+               "causes": [{"type": "NotFoundError", "http_status": 404}]}
+        self.write("errors/20261109T010000Z.json", old)
+        self.write("state.json", {"day": self.day, "status": "analysis_failed", "analysis_attempts": 1})
+        row = self.rows()[self.day]
+        self.assertTrue(row["label"].startswith("분석 실패 · AI 모델을 사용할 수 없음"), row["label"])
+        self.assertIn("AI 모델을 사용할 수 없음", history.failure_text(row["errors"][0]))
+
+    def test_label_uses_the_latest_run_failure_and_ignores_cleanup(self) -> None:
+        for name, stage, kind, at in (("a", "analysis", "AuthenticationError", "01"), ("b", "analysis", "APITimeoutError", "02"), ("c", "cleanup_docker", "RuntimeError", "03")):
+            self.write(f"errors/{name}.json", {"day": self.day, "stage": stage, "recorded_at": f"2026-11-09T{at}:00:00+00:00", "causes": [{"type": kind}]})
+        self.write("state.json", {"day": self.day, "status": "analysis_failed", "analysis_attempts": 2})
+        self.assertEqual(self.rows()[self.day]["label"], "분석 실패 · AI 응답 시간 초과")
+
+    def test_label_falls_back_to_the_failed_stage_when_no_reason_is_stored(self) -> None:
+        self.write("errors/a.json", {"day": self.day, "stage": "services", "causes": [{"type": "RuntimeError"}]})
+        self.write("state.json", {"day": self.day, "status": "analysis_failed", "analysis_attempts": 1})
+        self.assertEqual(self.rows()[self.day]["label"], "분석 실패 · Docker·검색 서비스 준비 단계")
+
+    def test_specific_api_code_wins_over_the_generic_error_type(self) -> None:
+        reasons = history.failure_reasons({"causes": [{"type": "RateLimitError", "http_status": 429, "api_code": "insufficient_quota"}]})
+        self.assertEqual(reasons, ["OpenAI 사용 한도·잔액 부족", "HTTP 429"])
+
     def test_action_never_offers_completed_or_capped_or_concurrent_analysis(self) -> None:
         self.assertFalse(history.run_action({"status": "completed"}, False, True)[1])
         self.assertFalse(history.run_action({"status": "not_run"}, True, True)[1])

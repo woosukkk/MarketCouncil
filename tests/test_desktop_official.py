@@ -85,4 +85,18 @@ class OfficialTests(unittest.TestCase):
             self.assertEqual(prepare_official({**SESSION,'refresh_token':'refresh'}),SESSION)
             self.assertEqual(api.call_args_list[0].args[0],'/auth/v1/token?grant_type=refresh_token')
 
+class DesktopFailureReasonTests(unittest.TestCase):
+    def test_pc_app_shows_the_reason_of_a_wrapped_provider_failure(self) -> None:
+        from types import SimpleNamespace
+        from desktop.main import Desktop
+        inner=type('NotFoundError',(Exception,),{})('private model message');inner.status_code=404
+        def work() -> None: raise inner
+        window=SimpleNamespace(busy=False,status=Mock(),progress=Mock(),run_button=Mock(),upload_button=Mock(),official_button=Mock(),messages=Mock())
+        with patch('desktop.main.threading.Thread',side_effect=lambda target,**_:SimpleNamespace(start=target)):
+            Desktop.task(window,work)
+        shown=str(window.messages.put.call_args_list)
+        self.assertEqual(shown.count('AI 모델을 사용할 수 없음'),2)
+        self.assertNotIn('private',shown)
+
+
 if __name__=='__main__':unittest.main()
